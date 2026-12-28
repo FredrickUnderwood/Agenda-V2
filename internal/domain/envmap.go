@@ -13,12 +13,15 @@ import (
 // the same shape and must parse it identically. Never returns a nil map, so
 // callers can merge unconditionally.
 func parseEnvMap(raw string) (map[string]string, error) {
-	vars := map[string]string{}
-	if raw == "" {
-		return vars, nil
+	var vars map[string]string
+	if raw != "" {
+		if err := sonic.UnmarshalString(raw, &vars); err != nil {
+			return nil, err
+		}
 	}
-	if err := sonic.UnmarshalString(raw, &vars); err != nil {
-		return nil, err
+	// JSON null decodes successfully but leaves the map nil.
+	if vars == nil {
+		vars = make(map[string]string)
 	}
 	return vars, nil
 }
