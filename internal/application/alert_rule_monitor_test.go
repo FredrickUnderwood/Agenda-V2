@@ -247,3 +247,14 @@ func TestAlertRuleMonitor_NoPrometheusURL_SkipsWithoutError(t *testing.T) {
 		t.Errorf("rule was mutated despite no prometheus_url configured: %+v", got)
 	}
 }
+
+func TestFormatLabelsUsesMetricKeyOrder(t *testing.T) {
+	labels := map[string]string{"zone": "west", "app_id": "1", "app": "web\napi", "app2": "beta"}
+	const want = `{app="web\napi",app2="beta",app_id="1",zone="west"}`
+	if got := formatLabels(labels); got != want {
+		t.Errorf("formatLabels = %q, want %q", got, want)
+	}
+	if got := formatLabels(nil); got != "{}" {
+		t.Errorf("empty labels = %q", got)
+	}
+}
